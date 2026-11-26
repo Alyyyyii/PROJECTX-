@@ -1,6 +1,6 @@
 #include <iostream>
-
+using namespace std;
 int main() {
-    std::cout << "Welcome to PROJECTX!\n";
+    cout << "Welcome to PROJECTX!\n";
     return 0;
 }
