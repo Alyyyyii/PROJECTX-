@@ -1,7 +1,7 @@
 #include "HelpDesk.h"
 #include <iostream>
 using namespace std;
-
+//ALI
 static bool hasText(const string& text) {
     for (size_t i = 0; i < text.length(); i++) {
         char ch = text[i];
