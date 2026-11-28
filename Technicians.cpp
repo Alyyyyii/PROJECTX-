@@ -2,7 +2,7 @@
 #include <iostream>
 #include <string>
 using namespace std;
-// "Linkedlist"
+// "Linkedlist" MALAK
 static bool containsNonWhitespace(const string& text) {
     for (string::size_type index = 0; index < text.size(); ++index) {
         if (text[index] != ' ' && text[index] != '\t' && text[index] != '\n' &&
