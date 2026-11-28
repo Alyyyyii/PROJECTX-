@@ -1,7 +1,7 @@
 #include "HelpDesk.h"
 #include <iostream>
 
-// ===== START: Mariam - TicketBST =====
+// ===== START: Mariam - TicketBST =====.
 
 static BSTNode* createBSTNode(const Ticket& ticket) {
     BSTNode* newNode = new BSTNode;
