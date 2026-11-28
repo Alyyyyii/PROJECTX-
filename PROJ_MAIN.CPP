@@ -2,30 +2,32 @@
 #include <iostream>
 using namespace std;
 
-//add your name here after adding your code: Ali ,
-//
-//
-
 static bool hasText(const string& text) {
     for (size_t i = 0; i < text.length(); i++) {
         char ch = text[i];
         if (ch != ' ' && ch != '\t' && ch != '\n'
-            && ch != '\r' && ch != '\f' && ch != '\v') {
+            && ch != '\r' && ch != '\f' && ch != '\v')
             return true;
-        }
     }
     return false;
 }
 
+static Ticket* findTicketWithStatus(TicketTree& tree, int id, const char* status) {
+    if (id <= 0)
+        return nullptr;
+    Ticket* ticket = searchTicket(tree, id);
+    if (ticket && ticket->status == status)
+        return ticket;
+    return nullptr;
+}
+
 bool createTicket(TicketTree& tree, TicketQueue& queue, HistoryStack& history,
                   const Ticket& ticket) {
-    if (ticket.ticketID <= 0 || ticket.status != "Open" || ticket.technicianID != -1)
-        return false;
-    if (!hasText(ticket.userName) || !hasText(ticket.description) || !hasText(ticket.category))
+    if (ticket.ticketID <= 0 || ticket.status != "Open" || ticket.technicianID != -1
+        || !hasText(ticket.userName) || !hasText(ticket.description) || !hasText(ticket.category))
         return false;
     if (!insertTicket(tree, ticket))
         return false;
-
     enqueueTicket(queue, ticket.ticketID);
     pushHistory(history, {ticket.ticketID, "Created"});
     return true;
@@ -33,14 +35,12 @@ bool createTicket(TicketTree& tree, TicketQueue& queue, HistoryStack& history,
 
 bool editOpenTicket(TicketTree& tree, HistoryStack& history, int ticketID,
                     const string& userName, const string& description, const string& category) {
-    if (ticketID <= 0 || !hasText(userName) || !hasText(description) || !hasText(category))
+    if (!hasText(userName) || !hasText(description) || !hasText(category))
         return false;
-
-    Ticket* ticket = searchTicket(tree, ticketID);
-    if (ticket == nullptr || ticket->status != "Open")
+    Ticket* ticket = findTicketWithStatus(tree, ticketID, "Open");
+    if (!ticket)
         return false;
-
-    // Copy the inputs first in case they refer to this ticket's fields.
+    // Save the inputs before changing any field.
     string newName = userName;
     string newDescription = description;
     string newCategory = category;
@@ -53,35 +53,25 @@ bool editOpenTicket(TicketTree& tree, HistoryStack& history, int ticketID,
 
 bool resolveTicket(TicketTree& tree, TechnicianList& technicians, HistoryStack& history,
                    int ticketID) {
-    if (ticketID <= 0)
+    Ticket* ticket = findTicketWithStatus(tree, ticketID, "In Progress");
+    if (!ticket || ticket->technicianID <= 0)
         return false;
-    Ticket* ticket = searchTicket(tree, ticketID);
-    if (ticket == nullptr || ticket->status != "In Progress" || ticket->technicianID <= 0)
-        return false;
-
     int technicianID = ticket->technicianID;
     const Technician* technician = searchTechnician(technicians, technicianID);
-    if (technician == nullptr || technician->isAvailable)
+    if (!technician || technician->isAvailable)
         return false;
     if (!setTechnicianAvailability(technicians, technicianID, true))
         return false;
-
     ticket->status = "Resolved";
     pushHistory(history, {ticketID, "Resolved"});
     return true;
 }
 
 bool deleteResolvedTicket(TicketTree& tree, HistoryStack& history, int ticketID) {
-    if (ticketID <= 0)
+    if (!findTicketWithStatus(tree, ticketID, "Resolved"))
         return false;
-    {
-        const Ticket* ticket = searchTicket(tree, ticketID);
-        if (ticket == nullptr || ticket->status != "Resolved")
-            return false;
-    }
     if (!deleteTicket(tree, ticketID))
         return false;
-
     pushHistory(history, {ticketID, "Deleted"});
     return true;
 }
@@ -89,21 +79,17 @@ bool deleteResolvedTicket(TicketTree& tree, HistoryStack& history, int ticketID)
 static bool readNumber(const char* prompt, int low, int high, int& number) {
     while (cin) {
         cout << prompt;
-        int value;
-        string rest;
-        if (cin >> value) {
-            // Check the rest of the line for input like 2.5 or 3abc.
-            getline(cin, rest);
-            if (value >= low && value <= high && !hasText(rest)) {
-                number = value;
-                return true;
-            }
-        } else {
+        cin >> number;
+        bool valid = !cin.fail();
+        if (!valid) {
             if (cin.eof() || cin.bad())
                 return false;
             cin.clear();
-            getline(cin, rest);
         }
+        string rest;
+        getline(cin, rest);
+        if (valid && number >= low && number <= high && !hasText(rest))
+            return true;
         cout << "Enter a whole number from " << low << " to " << high << ".\n";
     }
     return false;
@@ -144,157 +130,109 @@ int main() {
     TechnicianList technicians = {};
     HistoryStack history = {};
     const int maxID = 2147483647; // Largest int in Visual Studio.
-    // A zero counter means that all positive IDs are used up.
     int nextTicketID = 1001;
     int nextTechnicianID = 1;
-    int choice = 0;
 
-    do {
+    while (cin) {
         showMenu();
-        if (!readNumber("Choice: ", 0, 18, choice))
+        int choice;
+        if (!readNumber("Choice: ", 0, 18, choice) || choice == 0)
             break;
 
-        int id;
-        switch (choice) {
-        case 1: {
-            if (nextTicketID == 0) {
+        int id = 0;
+        bool needsTicketID = choice == 2 || choice == 3 || choice == 5 || choice == 6;
+        bool needsTechnicianID = choice == 4 || choice == 11 || choice == 12;
+        if (needsTicketID && !readNumber("Ticket ID: ", 1, maxID, id))
+            break;
+        if (needsTechnicianID && !readNumber("Technician ID: ", 1, maxID, id))
+            break;
+
+        if (choice == 1) {
+            Ticket ticket = {nextTicketID, "", "", "", "Open", -1};
+            if (nextTicketID == 0)
                 cout << "No ticket IDs are left.\n";
+            else if (!readTicketFields(ticket))
                 break;
-            }
-            Ticket ticket = {};
-            if (!readTicketFields(ticket))
-                break;
-            ticket.ticketID = nextTicketID;
-            ticket.status = "Open";
-            ticket.technicianID = -1;
-            if (createTicket(tickets, queue, history, ticket)) {
+            else if (createTicket(tickets, queue, history, ticket)) {
                 cout << "Created ticket " << ticket.ticketID << ".\n";
                 nextTicketID = nextTicketID == maxID ? 0 : nextTicketID + 1;
-            } else {
+            } else
                 cout << "Could not create ticket.\n";
-            }
-            break;
-        }
-        case 2: {
-            if (!readNumber("Ticket ID: ", 1, maxID, id))
-                break;
+        } else if (choice == 2) {
             const Ticket* ticket = searchTicket(tickets, id);
             if (ticket)
                 displayTicket(*ticket);
             else
                 cout << "Ticket not found.\n";
-            break;
-        }
-        case 3: {
+        } else if (choice == 3) {
             Ticket fields = {};
-            if (!readNumber("Ticket ID: ", 1, maxID, id) || !readTicketFields(fields))
+            if (!readTicketFields(fields))
                 break;
-            bool edited = editOpenTicket(tickets, history, id, fields.userName,
-                                         fields.description, fields.category);
-            cout << (edited ? "Ticket edited.\n" : "Edit requires an existing open ticket.\n");
-            break;
-        }
-        case 4: {
-            if (!readNumber("Technician ID: ", 1, maxID, id))
-                break;
-            bool assigned = assignNextTicket(queue, tickets, technicians, history, id);
-            cout << (assigned ? "Next ticket assigned.\n"
-                              : "Assignment requires a waiting ticket and an available technician.\n");
-            break;
-        }
-        case 5: {
-            if (!readNumber("Ticket ID: ", 1, maxID, id))
-                break;
-            bool resolved = resolveTicket(tickets, technicians, history, id);
-            cout << (resolved ? "Ticket resolved.\n"
-                              : "Resolution requires an in-progress ticket with a busy technician.\n");
-            break;
-        }
-        case 6: {
-            if (!readNumber("Ticket ID: ", 1, maxID, id))
-                break;
-            bool deleted = deleteResolvedTicket(tickets, history, id);
-            cout << (deleted ? "Ticket deleted.\n" : "Deletion requires a resolved ticket.\n");
-            break;
-        }
-        case 7:
+            cout << (editOpenTicket(tickets, history, id, fields.userName, fields.description,
+                                    fields.category)
+                ? "Ticket edited.\n" : "Edit requires an existing open ticket.\n");
+        } else if (choice == 4) {
+            cout << (assignNextTicket(queue, tickets, technicians, history, id)
+                ? "Next ticket assigned.\n"
+                : "Assignment requires a waiting ticket and an available technician.\n");
+        } else if (choice == 5) {
+            cout << (resolveTicket(tickets, technicians, history, id)
+                ? "Ticket resolved.\n"
+                : "Resolution requires an in-progress ticket with a busy technician.\n");
+        } else if (choice == 6) {
+            cout << (deleteResolvedTicket(tickets, history, id)
+                ? "Ticket deleted.\n" : "Deletion requires a resolved ticket.\n");
+        } else if (choice == 7) {
             displayTicketsInorder(tickets);
-            break;
-        case 8:
+        } else if (choice == 8) {
             displayTicketsPreorder(tickets);
-            break;
-        case 9:
+        } else if (choice == 9) {
             displayQueue(queue);
-            break;
-        case 10: {
-            if (nextTechnicianID == 0) {
+        } else if (choice == 10) {
+            Technician technician = {nextTechnicianID, "", "", true};
+            if (nextTechnicianID == 0)
                 cout << "No technician IDs are left.\n";
-                break;
-            }
-            Technician technician = {};
-            if (!readText("Technician name: ", technician.name)
+            else if (!readText("Technician name: ", technician.name)
                 || !readText("Specialization: ", technician.specialization))
                 break;
-            technician.technicianID = nextTechnicianID;
-            technician.isAvailable = true;
-            if (addTechnician(technicians, technician)) {
+            else if (addTechnician(technicians, technician)) {
                 cout << "Added technician " << technician.technicianID << ".\n";
                 nextTechnicianID = nextTechnicianID == maxID ? 0 : nextTechnicianID + 1;
-            } else {
+            } else
                 cout << "Could not add technician.\n";
-            }
-            break;
-        }
-        case 11: {
-            if (!readNumber("Technician ID: ", 1, maxID, id))
-                break;
+        } else if (choice == 11) {
             const Technician* technician = searchTechnician(technicians, id);
-            if (technician) {
+            if (technician)
                 cout << "Technician ID: " << technician->technicianID << '\n'
                      << "Name: " << technician->name << '\n'
                      << "Specialization: " << technician->specialization << '\n'
                      << "Availability: " << (technician->isAvailable ? "Available" : "Busy") << '\n';
-            } else {
+            else
                 cout << "Technician not found.\n";
-            }
-            break;
-        }
-        case 12: {
-            if (!readNumber("Technician ID: ", 1, maxID, id))
-                break;
-            bool deleted = deleteTechnician(technicians, id);
-            cout << (deleted ? "Technician deleted.\n" : "Deletion requires an available technician.\n");
-            break;
-        }
-        case 13:
+        } else if (choice == 12) {
+            cout << (deleteTechnician(technicians, id)
+                ? "Technician deleted.\n" : "Deletion requires an available technician.\n");
+        } else if (choice == 13) {
             displayTechnicians(technicians);
-            break;
-        case 14:
+        } else if (choice == 14) {
             displayHistory(history);
-            break;
-        case 15:
-        case 16: {
+        } else if (choice == 15 || choice == 16) {
             UpdateRecord record = {};
             bool found = choice == 15 ? peekHistory(history, record) : popHistory(history, record);
-            if (found) {
+            if (found)
                 cout << (choice == 15 ? "Latest record: " : "Removed record: ")
                      << "Ticket " << record.ticketID << " - " << record.action << '\n';
-            } else {
+            else
                 cout << "History is empty.\n";
-            }
-            break;
-        }
-        case 17:
+        } else if (choice == 17) {
             displayTicketsSortedByUser(tickets);
-            break;
-        case 18:
+        } else if (choice == 18) {
             cout << "Tickets: " << ticketCount(tickets) << '\n'
                  << "Waiting tickets: " << queueSize(queue) << '\n'
                  << "Technicians: " << technicianCount(technicians) << '\n'
                  << "History records: " << historySize(history) << '\n';
-            break;
         }
-    } while (choice != 0 && cin);
+    }
 
     clearHistory(history);
     clearQueue(queue);
