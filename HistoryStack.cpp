@@ -4,7 +4,7 @@
 
 using namespace std;
 
-// Push a new update into the Stack "MALAK"
+// Push a new update into the Stack "ADAM"
 void pushHistory(HistoryStack& history, const UpdateRecord& record)
 {
     StackNode* newNode = new StackNode;
