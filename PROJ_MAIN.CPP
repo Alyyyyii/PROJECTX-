@@ -18,10 +18,9 @@ struct BSTNode { Ticket data; BSTNode* left; BSTNode* right; };
 struct TicketTree { BSTNode* root; int count; };
 void pushHistory(HistoryStack&, const UpdateRecord&); // Adam
 bool popHistory(HistoryStack&, UpdateRecord&); bool peekHistory(const HistoryStack&, UpdateRecord&);
-bool isHistoryEmpty(const HistoryStack&); int historySize(const HistoryStack&);
+int historySize(const HistoryStack&);
 void displayHistory(const HistoryStack&); void clearHistory(HistoryStack&);
-void enqueueTicket(TicketQueue&, int); bool dequeueTicket(TicketQueue&, int&); // Mohannad
-bool frontTicket(const TicketQueue&, int&); bool isQueueEmpty(const TicketQueue&);
+void enqueueTicket(TicketQueue&, int); // Mohannad
 int queueSize(const TicketQueue&); void displayQueue(const TicketQueue&); void clearQueue(TicketQueue&);
 bool assignNextTicket(TicketQueue&, TicketTree&, TechnicianList&, HistoryStack&, int technicianID);
 bool addTechnician(TechnicianList&, const Technician&); bool deleteTechnician(TechnicianList&, int); // Malak
@@ -31,9 +30,9 @@ void clearTechnicians(TechnicianList&);
 bool insertTicket(TicketTree&, const Ticket&); bool deleteTicket(TicketTree&, int); // Mariam
 Ticket* searchTicket(TicketTree&, int); int ticketCount(const TicketTree&);
 void displayTicket(const Ticket&); void displayTicketsInorder(const TicketTree&);
-void displayTicketsPreorder(const TicketTree&); int copyTickets(const TicketTree&, Ticket[], int capacity);
+void displayTicketsPreorder(const TicketTree&);
 void clearTickets(TicketTree&);
-void bubbleSortTickets(Ticket[], int); void displayTicketsSortedByUser(const TicketTree&); // Yehia
+void displayTicketsSortedByUser(const TicketTree&); // Yehia
 bool createTicket(TicketTree&, TicketQueue&, HistoryStack&, const Ticket&); // Ali
 bool editOpenTicket(TicketTree&, HistoryStack&, int, const std::string& userName,
                     const std::string& description, const std::string& category);
@@ -175,7 +174,7 @@ int main() {
     return 0;
 }
 
-// Ali's input helpers and ticket operations.
+// Shared text check for tickets and technicians.
 
 static bool hasText(const string& text) {
     for (size_t i = 0; i < text.length(); i++) {
@@ -187,6 +186,7 @@ static bool hasText(const string& text) {
     return false;
 }
 
+// Ali's input helpers and ticket operations.
 static Ticket* findTicketWithStatus(TicketTree& tree, int id, const char* status) {
     if (id <= 0)
         return nullptr;
@@ -413,9 +413,6 @@ bool insertTicket(TicketTree& tree, const Ticket& ticket) {
     if (ticket.ticketID <= 0) {
         return false;
     }
-    if (searchRec(tree.root, ticket.ticketID) != nullptr) {
-        return false;
-    }
 
     bool inserted = false;
     tree.root = insertRec(tree.root, ticket, inserted);
@@ -605,8 +602,7 @@ bool assignNextTicket(TicketQueue& queue, TicketTree& tree, TechnicianList& tech
     if (!setTechnicianAvailability(technicians, technicianID, false)) {
         return false;
     }
-    int removedID = 0;
-    if (!dequeueTicket(queue, removedID)) {
+    if (!dequeueTicket(queue, ticketID)) {
         setTechnicianAvailability(technicians, technicianID, true); // rollback
         return false;
     }
@@ -721,20 +717,10 @@ void clearHistory(HistoryStack& history)
 // ===== Malak: Linked List & Technician Management =====
 
 // "Linkedlist" MALAK
-static bool containsNonWhitespace(const string& text) {
-    for (string::size_type index = 0; index < text.size(); ++index) {
-        if (text[index] != ' ' && text[index] != '\t' && text[index] != '\n' &&
-            text[index] != '\r' && text[index] != '\f' && text[index] != '\v') {
-            return true;
-        }
-    }
-    return false;
-}
-
 bool addTechnician(TechnicianList& list, const Technician& technician) {
     if (technician.technicianID <= 0 ||
-        !containsNonWhitespace(technician.name) ||
-        !containsNonWhitespace(technician.specialization) ||
+        !hasText(technician.name) ||
+        !hasText(technician.specialization) ||
         !technician.isAvailable) {
         return false;
     }
@@ -906,15 +892,6 @@ void displayTicketsSortedByUser(const TicketTree& tree)
 
     Ticket* sortedTickets = new Ticket[capacity];
     int copiedCount = copyTickets(tree, sortedTickets, capacity);
-
-    if (copiedCount < 0)
-    {
-        copiedCount = 0;
-    }
-    else if (copiedCount > capacity)
-    {
-        copiedCount = capacity;
-    }
 
     bubbleSortTickets(sortedTickets, copiedCount);
 
