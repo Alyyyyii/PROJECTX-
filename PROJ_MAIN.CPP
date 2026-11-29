@@ -186,7 +186,7 @@ static bool hasText(const string& text) {
     return false;
 }
 
-// Ali's input helpers and ticket operations.
+// Ali's input helpers and ticket operations..
 static Ticket* findTicketWithStatus(TicketTree& tree, int id, const char* status) {
     if (id <= 0)
         return nullptr;
