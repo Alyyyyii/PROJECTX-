@@ -1,15 +1,15 @@
 1
-Zane Rider
-Printer jam
-Hardware
+Mariam
+Printer is not printing
+Printer
 1
-Amy Reed
-No wireless connection
-Network
+Adam
+No internet connection
+Internet
 1
-Amy Reed
-Password reset
-Access
+Adam
+Forgot my password
+Account
 9
 7
 17

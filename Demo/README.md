@@ -1,25 +1,44 @@
 # Live demonstration
 
-Build the executable from [the repository instructions](../README.md) and start a fresh instance before each scenario. The two scenarios below use the same inputs as the verified tests in [Tests.md](../Tests.md). The input files replay a scenario in PowerShell. During the live discussion, enter the choices on the team's laptop and explain the changes as they occur.
+Build the executable from [the repository instructions](../README.md#build-and-run). Start a fresh instance for each scenario. Enter each item separated by `→` on its own line, then pause at the listed screen output to explain what changed. Both walkthroughs use the replay inputs and captured output documented in the [screenshot explanations](../Tests.md#screenshot-explanations).
 
 ## Scenario 1 — FIFO assignment and busy-technician recovery
 
-1. Use `10` to add Sam Taylor in Desktop Support. This creates technician `1`.
-2. Use `1` twice. Create Zane Rider's Printer jam ticket in Hardware, then Amy Reed's No wireless connection ticket in Network. Option `9` shows `1001 -> 1002`.
-3. Use `4` with technician `1`. Show ticket `1001` with `2` and technician `1` with `11`. The ticket is In Progress and the technician is Busy.
-4. Try `4` with technician `1` again. Show the rejection, option `9` still listing `1002`, and option `18` with three history records.
-5. Use `5` to resolve `1001`, then `11` to show the technician Available. Use `4` again with technician `1`. Show `1002` in progress, the empty queue under `9`, and the latest assignment under `15`.
+| Step | Enter | What to show |
+| --- | --- | --- |
+| 1 | `10 → Mohanad → Printer support` | The program adds Mohanad as technician `1`. |
+| 2 | `1 → Mariam → Printer is not printing → Printer` | The program creates Mariam's ticket `1001`. |
+| 3 | `1 → Adam → No internet connection → Internet`, then `9` | Adam gets ticket `1002`. The queue shows `1001 -> 1002`, with the oldest ticket first. |
+| 4 | `4 → 1`, then `2 → 1001`, then `11 → 1` | Ticket `1001` is `In Progress` with technician `1`. Mohanad is `Busy`. |
+| 5 | `4 → 1`, then `9`, then `18` | The second assignment is rejected. Ticket `1002` stays in the queue and the history count stays at `3`. |
+| 6 | `5 → 1001`, then `11 → 1` | The first ticket is resolved and Mohanad is `Available` again. |
+| 7 | `4 → 1`, then `2 → 1002`, `9`, `15`, `18` | Ticket `1002` is now `In Progress` with technician `1`. The queue is empty and the latest history record is the assignment of `1002`. The history count is `5`. |
+| 8 | `0` | The session ends with `Goodbye.` |
 
 [Replay input](fifo-assignment.txt) · [Recorded output](../Screenshots/01-fifo-assignment.png)
 
 ## Scenario 2 — Sorting without changing dispatch order
 
-1. Start a fresh instance. Create Zane Rider's Printer jam ticket, Amy Reed's No wireless connection ticket, and Amy Reed's Password reset ticket. Use the categories Hardware, Network, and Access respectively.
-2. Show options `9` and `7`. The queue and the BST's inorder view both show IDs `1001, 1002, 1003`.
-3. Show option `17`. The display puts Amy's tickets `1002` and `1003` first, followed by Zane's `1001`. Explain that a tie in the requester name is resolved by the smaller ticket ID.
-4. Repeat options `7` and `9` to show their original order. Explain that the sort rearranges a temporary copy of the tickets.
+| Step | Enter | What to show |
+| --- | --- | --- |
+| 1 | `1 → Mariam → Printer is not printing → Printer` | Mariam gets ticket `1001`. |
+| 2 | `1 → Adam → No internet connection → Internet` | Adam gets ticket `1002`. |
+| 3 | `1 → Adam → Forgot my password → Account` | Adam's second ticket gets ID `1003`. |
+| 4 | `9`, then `7` | The waiting queue and the BST's inorder view both show IDs `1001, 1002, 1003`. |
+| 5 | `17` | The sorted view shows Adam's `1002` and `1003`, then Mariam's `1001`. Adam's two tickets are ordered by ticket ID. |
+| 6 | `7`, then `9`, then `18` | The BST and queue still show `1001, 1002, 1003`. All three tickets are waiting. The sorted view used a temporary copy of the tickets. |
+| 7 | `0` | The session ends with `Goodbye.` |
 
 [Replay input](sorted-view.txt) · [Recorded output](../Screenshots/02-sorted-view.png)
+
+## Replay in PowerShell
+
+After building `HelpDesk.exe`, open PowerShell in the repository folder. Each command runs a fresh instance.
+
+```powershell
+Get-Content .\Demo\fifo-assignment.txt | .\HelpDesk.exe
+Get-Content .\Demo\sorted-view.txt | .\HelpDesk.exe
+```
 
 ## What each member should be ready to explain
 

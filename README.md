@@ -40,7 +40,7 @@ Install Microsoft's **C/C++** extension and open the repository folder in Visual
 
 - [Project Documentation.pdf](Project%20Documentation.pdf)
 - [Test cases and results](Tests.md)
-- [Screenshots](Screenshots/)
+- [Screenshots](Screenshots/) and [step-by-step screenshot explanations](Tests.md#screenshot-explanations)
 - [Live demonstration guide](Demo/README.md)
 - Replay inputs for [ticket assignment](Demo/fifo-assignment.txt) and the [sorted view](Demo/sorted-view.txt)
 

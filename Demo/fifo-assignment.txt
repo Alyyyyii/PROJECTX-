@@ -1,14 +1,14 @@
 10
-Sam Taylor
-Desktop Support
+Mohanad
+Printer support
 1
-Zane Rider
-Printer jam
-Hardware
+Mariam
+Printer is not printing
+Printer
 1
-Amy Reed
-No wireless connection
-Network
+Adam
+No internet connection
+Internet
 9
 4
 1
