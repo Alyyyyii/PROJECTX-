@@ -554,17 +554,17 @@ int queueSize(const TicketQueue& queue) {
 // Read-only display of the waiting IDs from front to rear.
 void displayQueue(const TicketQueue& queue) {
     if (queue.front == nullptr) {
-        std::cout << "Waiting queue is empty.\n";
+        cout << "Waiting queue is empty.\n";
         return;
     }
-    std::cout << "Waiting queue (" << queue.count << "): ";
+    cout << "Waiting queue (" << queue.count << "): ";
     for (const QueueNode* cur = queue.front; cur != nullptr; cur = cur->next) {
-        std::cout << cur->ticketID;
+        cout << cur->ticketID;
         if (cur->next != nullptr) {
-            std::cout << " -> ";
+            cout << " -> ";
         }
     }
-    std::cout << "\n";
+    cout << "\n";
 }
 
 // Release every node and reset the queue to its empty state.
