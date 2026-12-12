@@ -467,7 +467,7 @@ void displayTicketsInorder(const TicketTree& tree) {
 
 void displayTicketsPreorder(const TicketTree& tree) {
     if (tree.root == nullptr) {
-        std::cout << "No tickets to display.\n";
+        cout << "No tickets to display.\n";
         return;
     }
     preorderRec(tree.root);
