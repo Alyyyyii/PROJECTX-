@@ -5,9 +5,9 @@ using namespace std;
 
 // ===== Shared types and function declarations =====
 
-struct Ticket { int ticketID; std::string userName, description, category, status; int technicianID; };
-struct Technician { int technicianID; std::string name, specialization; bool isAvailable; };
-struct UpdateRecord { int ticketID; std::string action; };
+struct Ticket { int ticketID; string userName, description, category, status; int technicianID; };
+struct Technician { int technicianID; string name, specialization; bool isAvailable; };
+struct UpdateRecord { int ticketID; string action; };
 struct StackNode { UpdateRecord data; StackNode* next; };
 struct HistoryStack { StackNode* top; int count; };
 struct QueueNode { int ticketID; QueueNode* next; };
@@ -34,8 +34,8 @@ void displayTicketsPreorder(const TicketTree&);
 void clearTickets(TicketTree&);
 void displayTicketsSortedByUser(const TicketTree&); // Yehia
 bool createTicket(TicketTree&, TicketQueue&, HistoryStack&, const Ticket&); // Ali
-bool editOpenTicket(TicketTree&, HistoryStack&, int, const std::string& userName,
-                    const std::string& description, const std::string& category);
+bool editOpenTicket(TicketTree&, HistoryStack&, int, const string& userName,
+                    const string& description, const string& category);
 bool resolveTicket(TicketTree&, TechnicianList&, HistoryStack&, int);
 bool deleteResolvedTicket(TicketTree&, HistoryStack&, int);
 
