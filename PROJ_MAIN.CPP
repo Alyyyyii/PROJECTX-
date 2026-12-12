@@ -448,7 +448,7 @@ int ticketCount(const TicketTree& tree) {
 }
 
 void displayTicket(const Ticket& ticket) {
-    std::cout << "Ticket ID   : " << ticket.ticketID << "\n"
+        cout << "Ticket ID   : " << ticket.ticketID << "\n"
               << "User Name   : " << ticket.userName << "\n"
               << "Description : " << ticket.description << "\n"
               << "Category    : " << ticket.category << "\n"
