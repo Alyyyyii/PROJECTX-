@@ -20,7 +20,7 @@ void pushHistory(HistoryStack&, const UpdateRecord&); // Adam
 bool popHistory(HistoryStack&, UpdateRecord&); bool peekHistory(const HistoryStack&, UpdateRecord&);
 int historySize(const HistoryStack&);
 void displayHistory(const HistoryStack&); void clearHistory(HistoryStack&);
-void enqueueTicket(TicketQueue&, int); // Mohannad
+void enqueueTicket(TicketQueue&, int); // Mohanad
 int queueSize(const TicketQueue&); void displayQueue(const TicketQueue&); void clearQueue(TicketQueue&);
 bool assignNextTicket(TicketQueue&, TicketTree&, TechnicianList&, HistoryStack&, int technicianID);
 bool addTechnician(TechnicianList&, const Technician&); bool deleteTechnician(TechnicianList&, int); // Malak
@@ -32,7 +32,7 @@ Ticket* searchTicket(TicketTree&, int); int ticketCount(const TicketTree&);
 void displayTicket(const Ticket&); void displayTicketsInorder(const TicketTree&);
 void displayTicketsPreorder(const TicketTree&);
 void clearTickets(TicketTree&);
-void displayTicketsSortedByUser(const TicketTree&); // Yehia
+void displayTicketsSortedByUser(const TicketTree&); // Yahia
 bool createTicket(TicketTree&, TicketQueue&, HistoryStack&, const Ticket&); // Ali
 bool editOpenTicket(TicketTree&, HistoryStack&, int, const string& userName,
                     const string& description, const string& category);
@@ -186,7 +186,7 @@ static bool hasText(const string& text) {
     return false;
 }
 
-// Ali's input helpers and ticket operations..
+// Ali's input helpers and ticket operations.
 static Ticket* findTicketWithStatus(TicketTree& tree, int id, const char* status) {
     if (id <= 0)
         return nullptr;
@@ -290,7 +290,7 @@ static bool readTicketFields(Ticket& ticket) {
 
 // ===== Mariam: BST & Ticket Records =====
 
-// ===== START: Mariam - TicketBST =====.
+// ===== START: Mariam - TicketBST =====
 
 static BSTNode* createBSTNode(const Ticket& ticket) {
     BSTNode* newNode = new BSTNode;
@@ -490,9 +490,9 @@ void clearTickets(TicketTree& tree) {
 
 // ===== END: Mariam - TicketBST =====
 
-// ===== Mohannad: Queue & Ticket Assignment =====
+// ===== Mohanad: Queue & Ticket Assignment =====
 
-//  Member 2 (Mohannad)
+//  Member 2 (Mohanad)
 
 // ===================== Part 1: TicketQueue =====================
 
@@ -716,7 +716,7 @@ void clearHistory(HistoryStack& history)
 
 // ===== Malak: Linked List & Technician Management =====
 
-// "Linkedlist" MALAK
+// "Linked List" MALAK
 bool addTechnician(TechnicianList& list, const Technician& technician) {
     if (technician.technicianID <= 0 ||
         !hasText(technician.name) ||
@@ -841,9 +841,9 @@ void clearTechnicians(TechnicianList& list) {
     list.count = 0;
 }
 
-// ===== Yehia: Bubble Sort, Testing & Documentation =====
+// ===== Yahia: Bubble Sort, Testing & Documentation =====
 
-// Sort tickets by user name, then by ticket ID when names match YAHIA 
+// Sort tickets by user name, then by ticket ID when names match.
 
 void bubbleSortTickets(Ticket tickets[], int count)
 {
